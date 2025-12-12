@@ -1,4 +1,7 @@
 require('dotenv').config();
+const labelsRouter = require('./routes/labels'); 
+const itemsRouter = require('./routes/items');
+const { connectDB } = require('./db');
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -15,6 +18,9 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.use('/api/items', itemsRouter);
+app.use('/api/labels', labelsRouter);
+
 // health check
 app.get('/api/health', (req, res) => {
   res.json({
@@ -30,6 +36,9 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`API listening on http://localhost:${PORT}`);
+
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`API listening on http://localhost:${PORT}`);
+  });
 });
